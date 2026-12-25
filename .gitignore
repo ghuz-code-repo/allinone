@@ -4,6 +4,10 @@
 # real registries and contracts: personal data, never commit
 temp_data/
 
+# mail accounts, the DKIM private key, DNS records of the real domain
+mail/
+DNS_*.md
+
 # backend
 backend/data/
 backend/server

@@ -1,0 +1,22 @@
+# HTTPS entry point of the production stack (docker compose profile "prod"). DOMAIN comes from .env.
+# Caddy gets the Let's Encrypt certificates by itself, renews them and redirects HTTP to HTTPS.
+# No access log on purpose: file links carry a session token in the address.
+
+{$DOMAIN} {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy frontend:80 {
+		# the address of the client for the access journal; Cloudflare's header is trusted only behind the tunnel
+		header_up X-Real-IP {remote_host}
+		header_up -CF-Connecting-IP
+	}
+}
+
+www.{$DOMAIN} {
+	redir https://{$DOMAIN}{uri} permanent
+}
+
+# This address exists for the certificate of the mail server, which reads it from the volume caddy_data.
+mail.{$DOMAIN} {
+	redir https://{$DOMAIN} permanent
+}

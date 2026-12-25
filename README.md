@@ -100,6 +100,36 @@ powershell -ExecutionPolicy Bypass -File scripts\tunnel.ps1 -Stop  # обрат�
 
 Пароли сотрудников при этом продолжают работать — не раздавайте адрес туннеля и смените демо-пароли.
 
+### Запуск на сервере
+
+HTTPS и сертификаты Let's Encrypt берёт на себя Caddy (`deploy/Caddyfile`), почту домена — docker-mailserver. Локально оба выключены, их включает `COMPOSE_PROFILES`. Само приложение писем не отправляет, почтовый сервер нужен для ящиков сотрудников.
+
+Нужны Linux-сервер с Docker, публичный IPv4, свободные порты 80 и 443, для почты ещё 25, 465 и 993, и не меньше 2 ГБ памяти.
+
+1. В DNS направьте на сервер `<домен>`, `www.<домен>` и `mail.<домен>`. Для почты добавьте MX, SPF и DMARC, а у хостера — PTR `mail.<домен>`.
+2. В `.env` на сервере:
+   ```sh
+   COMPOSE_PROFILES=prod,mail     # только сайт, без почты: prod
+   DOMAIN=crm.example.uz
+   WEBAPP_URL=https://crm.example.uz
+   DEV_AUTH=false
+   ```
+   и всё из раздела «Перед продакшеном».
+3. До первого запуска создайте ящик (пароль спросит) и адрес `postmaster`:
+   ```sh
+   docker compose run --rm --no-deps mail setup email add info@crm.example.uz
+   docker compose run --rm --no-deps mail setup alias add postmaster@crm.example.uz info@crm.example.uz
+   ```
+4. Запустите: `docker compose up -d --build`. Пока Caddy не получил сертификат, контейнер `mail` перезапускается — это нормально.
+5. Ключ DKIM. Если он уже есть, скопируйте на сервер `mail/config/rspamd` до запуска, а после запуска отдайте файлы почтовому серверу:
+   ```sh
+   docker compose exec mail chown -R _rspamd:_rspamd /tmp/docker-mailserver/rspamd
+   docker compose restart mail
+   ```
+   Если нет — создайте и внесите показанную запись в DNS: `docker compose exec mail setup config dkim domain crm.example.uz`.
+
+Папка `mail/` хранит пароли ящиков (хеши) и закрытый ключ DKIM, в git она не попадает. Вместе с базой в резервную копию нужны `mail/`, тома `files` и `maildata`.
+
 ### Кто и как входит
 
 | Кто | Чем подтверждает себя | Сеанс |
@@ -181,7 +211,7 @@ UI-тест (`pip install playwright`, нужен установленный Goo
 
 - `DEV_AUTH=false`, `SEED_DEMO=false`, `STAFF_LOGIN_CODE=true`, длинный случайный `TOKEN_SECRET`, сильный `ADMIN_PASSWORD`. Демо-пароли сменить.
 - Телефоны собственников в реестре: они открывают доступ к помещению, поэтому их нужно сверить с договорами.
-- HTTPS (reverse proxy / балансировщик перед `frontend`).
+- HTTPS: `COMPOSE_PROFILES=prod` и `DOMAIN`, см. «Запуск на сервере». `POSTGRES_PASSWORD` — свой, до первого запуска базы.
 - Реквизиты компании в «Настройках системы» (печатаются в актах и накладных, входят в политику конфиденциальности); текст политики — проверить с юристом.
 - Кадастровые номера всех помещений: без номера житель не сможет войти. Загружаются файлом с колонками `house;number;cadastre` в «Импорте реестра», по одному — в «Абонентах».
 - Сервер и бэкапы БД — в дата-центре в Узбекистане (см. раздел 17 ТЗ), регистрация базы ПДн.

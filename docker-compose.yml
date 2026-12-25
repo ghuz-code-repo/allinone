@@ -41,7 +41,7 @@ services:
     depends_on:
       - backend
     ports:
-      - "${HTTP_PORT:-8090}:80"
+      - "127.0.0.1:${HTTP_PORT:-8090}:80" # this machine only; outside access goes through caddy or the tunnel
 
   # HTTPS tunnel for testing the Mini App in Telegram. Started only by scripts/tunnel.ps1
   # (profile "tunnel"); gives a random https://*.trycloudflare.com address.
@@ -53,6 +53,61 @@ services:
       - frontend
     command: tunnel --no-autoupdate --url http://frontend:80
 
+  # Production: HTTPS for DOMAIN, www.DOMAIN and mail.DOMAIN with automatic Let's Encrypt certificates.
+  # Enabled by COMPOSE_PROFILES in .env. Needs the DNS records and open ports 80 and 443.
+  caddy:
+    image: caddy:2.11.9-alpine
+    profiles: ["prod", "mail"]
+    restart: unless-stopped
+    depends_on:
+      - frontend
+    environment:
+      DOMAIN: ${DOMAIN:-allinone.localhost}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+
+  # Mailboxes of the domain (docker-mailserver: Postfix, Dovecot, Rspamd). The app itself does not send e-mail.
+  # Until caddy has the certificate of mail.DOMAIN this container stops and starts again: that is expected.
+  mail:
+    image: ghcr.io/docker-mailserver/docker-mailserver:18.0.1
+    profiles: ["mail"]
+    hostname: mail.${DOMAIN:-allinone.localhost}
+    restart: unless-stopped
+    stop_grace_period: 1m
+    depends_on:
+      - caddy
+    environment:
+      TZ: Asia/Tashkent
+      POSTMASTER_ADDRESS: postmaster@${DOMAIN:-allinone.localhost}
+      SSL_TYPE: manual
+      SSL_CERT_PATH: /caddy/caddy/certificates/${MAIL_CERT_ISSUER:-acme-v02.api.letsencrypt.org-directory}/mail.${DOMAIN:-allinone.localhost}/mail.${DOMAIN:-allinone.localhost}.crt
+      SSL_KEY_PATH: /caddy/caddy/certificates/${MAIL_CERT_ISSUER:-acme-v02.api.letsencrypt.org-directory}/mail.${DOMAIN:-allinone.localhost}/mail.${DOMAIN:-allinone.localhost}.key
+      POSTFIX_INET_PROTOCOLS: ipv4 # the DNS has no IPv6 records, large mail services refuse such senders
+      SPOOF_PROTECTION: 1 # a mailbox sends only from its own address
+      ENABLE_FAIL2BAN: 1
+    cap_add:
+      - NET_ADMIN # for fail2ban
+    volumes:
+      - maildata:/var/mail
+      - mailstate:/var/mail-state
+      - ./mail/config:/tmp/docker-mailserver # accounts and the DKIM key, not in git
+      - caddy_data:/caddy:ro
+    ports:
+      - "25:25" # mail from other servers
+      - "465:465" # sending from mail programs, TLS
+      - "993:993" # IMAP, TLS
+    healthcheck:
+      test: dms-healthcheck
+      start_period: 60s
+
 volumes:
   pgdata:
   files:
+  caddy_data:
+  maildata:
+  mailstate:
