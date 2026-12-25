@@ -1,0 +1,20 @@
+.env
+*.local
+
+# real registries and contracts: personal data, never commit
+temp_data/
+
+# backend
+backend/data/
+backend/server
+backend/server.exe
+
+# frontend
+frontend/node_modules/
+frontend/dist/
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

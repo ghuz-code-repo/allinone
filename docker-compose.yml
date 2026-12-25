@@ -1,0 +1,58 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-allinone}
+      POSTGRES_USER: ${POSTGRES_USER:-allinone}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-allinone}
+      TZ: Asia/Tashkent
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432" # for local tools only; not exposed to the network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-allinone} -d ${POSTGRES_DB:-allinone}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-allinone}:${POSTGRES_PASSWORD:-allinone}@db:5432/${POSTGRES_DB:-allinone}?sslmode=disable
+      FILES_DIR: /data/files
+    volumes:
+      - files:/data
+    ports:
+      - "127.0.0.1:8081:8080" # direct API access for debugging
+
+  frontend:
+    build:
+      context: ./frontend
+      additional_contexts:
+        docs: ./docs # the staff manual shown inside the cabinet and the worker app
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${HTTP_PORT:-8090}:80"
+
+  # HTTPS tunnel for testing the Mini App in Telegram. Started only by scripts/tunnel.ps1
+  # (profile "tunnel"); gives a random https://*.trycloudflare.com address.
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    profiles: ["tunnel"]
+    restart: unless-stopped
+    depends_on:
+      - frontend
+    command: tunnel --no-autoupdate --url http://frontend:80
+
+volumes:
+  pgdata:
+  files:

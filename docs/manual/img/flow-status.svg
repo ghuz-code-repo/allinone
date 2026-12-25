@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 610 540" width="610" height="540" role="img" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+<title>Путь заявки от создания до закрытия</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5d6675"/></marker></defs>
+<rect width="610" height="540" fill="#fff"/>
+<path d="M230 39H136" fill="none" stroke="#5d6675" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M285.0 62V124" fill="none" stroke="#5d6675" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M335.0 126V64" fill="none" stroke="#5d6675" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M310.0 172V234" fill="none" stroke="#5d6675" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M230 250H136" fill="none" stroke="#5d6675" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M134 268H228" fill="none" stroke="#5d6675" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M310.0 282V354" fill="none" stroke="#5d6675" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M310.0 402V474" fill="none" stroke="#5d6675" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M390 379H468" fill="none" stroke="#5d6675" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M533 356V149H392" fill="none" stroke="#5d6675" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M390 499H533V404" fill="none" stroke="#5d6675" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<rect x="230" y="16" width="160" height="46" rx="10" fill="#fdf2d8" stroke="#a06a00" stroke-width="1.5"/>
+<text x="310.0" y="44.0" text-anchor="middle" font-size="15" font-weight="600" fill="#1d2430">Новая</text>
+<rect x="230" y="126" width="160" height="46" rx="10" fill="#efebfa" stroke="#6247aa" stroke-width="1.5"/>
+<text x="310.0" y="154.0" text-anchor="middle" font-size="15" font-weight="600" fill="#1d2430">Назначена</text>
+<rect x="230" y="236" width="160" height="46" rx="10" fill="#e8eefb" stroke="#3767c9" stroke-width="1.5"/>
+<text x="310.0" y="264.0" text-anchor="middle" font-size="15" font-weight="600" fill="#1d2430">В работе</text>
+<rect x="230" y="356" width="160" height="46" rx="10" fill="#e8eefb" stroke="#3767c9" stroke-width="1.5"/>
+<text x="310.0" y="384.0" text-anchor="middle" font-size="15" font-weight="600" fill="#1d2430">Приёмка жителем</text>
+<rect x="230" y="476" width="160" height="46" rx="10" fill="#e5f4ec" stroke="#1f7a4d" stroke-width="1.5"/>
+<text x="310.0" y="504.0" text-anchor="middle" font-size="15" font-weight="600" fill="#1d2430">Закрыта</text>
+<rect x="14" y="16" width="120" height="46" rx="10" fill="#eef0f3" stroke="#8a93a3" stroke-width="1.5"/>
+<text x="74.0" y="44.0" text-anchor="middle" font-size="15" font-weight="600" fill="#1d2430">Отменена</text>
+<rect x="14" y="236" width="120" height="46" rx="10" fill="#eef0f3" stroke="#8a93a3" stroke-width="1.5"/>
+<text x="74.0" y="264.0" text-anchor="middle" font-size="15" font-weight="600" fill="#1d2430">На паузе</text>
+<rect x="470" y="356" width="126" height="46" rx="10" fill="#fbe9e7" stroke="#b4322b" stroke-width="1.5"/>
+<text x="533.0" y="384.0" text-anchor="middle" font-size="15" font-weight="600" fill="#1d2430">Возвращена</text>
+<text x="182" y="31" text-anchor="middle" font-size="13" fill="#4d5665">отмена</text>
+<text x="277.0" y="90" text-anchor="end" font-size="13" fill="#4d5665">назначен</text>
+<text x="277.0" y="106" text-anchor="end" font-size="13" fill="#4d5665">мастер</text>
+<text x="343.0" y="90" text-anchor="start" font-size="13" fill="#4d5665">мастер</text>
+<text x="343.0" y="106" text-anchor="start" font-size="13" fill="#4d5665">отказался</text>
+<text x="318.0" y="200" text-anchor="start" font-size="13" fill="#4d5665">мастер выехал</text>
+<text x="318.0" y="216" text-anchor="start" font-size="13" fill="#4d5665">или начал работу</text>
+<text x="182" y="242" text-anchor="middle" font-size="13" fill="#4d5665">пауза</text>
+<text x="182" y="286" text-anchor="middle" font-size="13" fill="#4d5665">возобновить</text>
+<text x="318.0" y="312" text-anchor="start" font-size="13" fill="#4d5665">отчёт с фото</text>
+<text x="302.0" y="426" text-anchor="end" font-size="13" fill="#4d5665">житель принял или</text>
+<text x="302.0" y="442" text-anchor="end" font-size="13" fill="#4d5665">не ответил 72 часа</text>
+<text x="430" y="371" text-anchor="middle" font-size="13" fill="#4d5665">замечания</text>
+<text x="460" y="140" text-anchor="middle" font-size="13" fill="#4d5665">назначена снова</text>
+<text x="398" y="518" text-anchor="start" font-size="13" fill="#4d5665">низкая оценка: не решено</text>
+</svg>
